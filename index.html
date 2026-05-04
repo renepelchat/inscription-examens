@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Inscription aux examens</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f6f7fb;padding:20px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;max-width:560px}
+h1,h2{margin-top:0}
+input,select,button{width:100%;padding:10px;margin:6px 0}
+button{background:#2563eb;color:#fff;border:0;border-radius:8px;font-size:16px}
+.small{font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Inscription à un examen</h1>
+<input id="nom" placeholder="Nom de l’élève" />
+<input id="matiere" placeholder="Matière (ex: Comptabilité)" />
+<select id="typeEval">
+<option value="">Type d’évaluation</option>
+<option>Théorique</option>
+<option>Pratique</option>
+<option>Reprise</option>
+</select>
+<select id="demi">
+<option value="">Demi‑journée</option>
+<option>Lundi AM</option>
+<option>Lundi PM</option>
+<option>Mardi AM</option>
+<option>Mardi PM</option>
+</select>
+<input id="date" type="date" />
+<button onclick="submitForm()">S’inscrire</button>
+<p id="msg" class="small"></p>
+</div>
+
+<div class="card">
+<h2>Vue enseignant</h2>
+<div id="resume"></div>
+</div>
+
+<script>
+const MAX=8;
+const storeKey='inscriptions_examens';
+function getData(){return JSON.parse(localStorage.getItem(storeKey)||'{}');}
+function saveData(d){localStorage.setItem(storeKey,JSON.stringify(d));}
+function daysBetween(a,b){return (a-b)/(1000*60*60*24)}
+function submitForm(){
+ const nom=nomEl.value.trim(); const mat=matiere.value.trim(); const t=typeEval.value; const d=demi.value; const dt=date.value;
+ if(!nom||!mat||!t||!d||!dt){msg.textContent='Tous les champs sont requis.';return}
+ const diff=daysBetween(new Date(dt), new Date()); if(diff<7){msg.textContent='Inscription ≥ 7 jours à l’avance.';return}
+ const data=getData(); data[d]=data[d]||[]; if(data[d].length>=MAX){msg.textContent='Demi‑journée complète.';return}
+ data[d].push({nom,matiere:mat,type:t}); saveData(data); msg.textContent='Inscription confirmée.'; render();
+ nomEl.value=matiere.value=typeEval.value=demi.value=date.value='';
+}
+function render(){ const data=getData(); resume.innerHTML=''; ['Lundi AM','Lundi PM','Mardi AM','Mardi PM'].forEach(k=>{
+ const arr=data[k]||[]; const div=document.createElement('div'); div.innerHTML='<strong>'+k+'</strong> ('+arr.length+'/'+MAX+')';
+ const ul=document.createElement('ul'); arr.forEach(i=>{const li=document.createElement('li'); li.textContent=i.nom+' – '+i.matiere+' ('+i.type+')'; ul.appendChild(li)});
+ div.appendChild(ul); resume.appendChild(div);
+ }); }
+const nomEl=document.getElementById('nom'); const matiere=document.getElementById('matiere'); const typeEval=document.getElementById('typeEval'); const demi=document.getElementById('demi'); const date=document.getElementById('date'); const msg=document.getElementById('msg'); const resume=document.getElementById('resume'); render();
+</script>
+</body>
+</html>
